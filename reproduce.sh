@@ -15,4 +15,5 @@ python code/analyze_g.py                    #    exploratory G-F (deviation 2) -
 python code/analyze_seeds.py                #    exploratory basins x seeds bootstrap (deviation 3) -> results/analysis_seeds.json
 python code/analyze_seeds.py --h            #    same for H-B, I-B (added after their results) -> results/analysis_seeds_h.json
 python code/analyze_h.py                    #    exploratory H-B, I-B (deviation 3) -> results/analysis_h.json
+python code/analyze_posthoc.py              #    post hoc volume-bias diagnostic (not in any protocol) -> results/analysis_posthoc.json
 python code/figures.py                      # 6. figures -> paper/

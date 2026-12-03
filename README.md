@@ -28,6 +28,7 @@ code/
   analyze_g.py              exploratory positive control G − F (deviation 2)
   analyze_h.py              exploratory static-pathway controls H − B, I − B (deviation 3)
   analyze_seeds.py          exploratory basins × seeds bootstrap (deviation 3; --h for H, I)
+  analyze_posthoc.py        post hoc volume-bias diagnostic, not part of any protocol
   figures.py                figures of the paper
 data/attrs/                 attribute tables used as model inputs (derived from CAMELS, CC BY 4.0)
 data/raw/basin_list_531.txt the 531 basins of Kratzert et al. (2019)
@@ -61,9 +62,9 @@ pip install -r requirements.txt
 ./reproduce.sh
 ```
 
-`reproduce.sh` lists the steps. Training a run takes about 7.5 h on a single 8 GB NVIDIA GPU when three runs share it. `run_all.py` uses CUDA if available and otherwise Apple MPS. To run `train.py` directly, pass `--device cuda|mps|cpu` (its default is `mps`). Runs resume from the last completed epoch after an interruption, with all random-number-generator states restored.
+`reproduce.sh` lists the steps. Training a run takes about 7.5 h on a single 8 GB NVIDIA GPU when three runs share it. `run_all.py` uses CUDA if available and otherwise Apple MPS. To run `train.py` directly, pass `--device cuda|mps|cpu` (its default is `mps`). Runs resume from the last completed epoch after an interruption, with all random-number-generator states restored. GPU training is not bit-for-bit deterministic, so retrained models reproduce the results only up to seed-level variation; the statistics are reproduced exactly from the archived predictions.
 
-**Checking the statistics without retraining.** The test-period predictions of all 57 runs (`<split>_<config>_<seed>.npz`, array `pred` of shape basins × days, plus a JSON with hyperparameters and the training log) are archived on Zenodo, https://doi.org/10.5281/zenodo.24109191. Unpack them into `results/runs/`, run steps 1–3 of `reproduce.sh` (needed for the observations), then `python code/analyze.py`, `python code/analyze_g.py`, `python code/analyze_h.py` and `python code/analyze_seeds.py` (with and without `--h`). The outputs should match the corresponding files in `results/` exactly. `SHA256SUMS` in the archive lists the checksum of every prediction file.
+**Checking the statistics without retraining.** The test-period predictions of all 57 runs (`<split>_<config>_<seed>.npz`, array `pred` of shape basins × days, plus a JSON with hyperparameters and the training log) are archived on Zenodo, https://doi.org/10.5281/zenodo.24109191. Unpack them into `results/runs/`, run steps 1–3 of `reproduce.sh` (needed for the observations), then `python code/analyze.py`, `python code/analyze_g.py`, `python code/analyze_h.py` `python code/analyze_seeds.py` (with and without `--h`) and `python code/analyze_posthoc.py`. The outputs should match the corresponding files in `results/` exactly. `SHA256SUMS` in the archive lists the checksum of every prediction file.
 
 ## Analysis protocol
 
