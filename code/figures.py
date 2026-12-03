@@ -84,7 +84,9 @@ def fig2_shift():
 def fig3_forest():
     r = json.loads((RES / "analysis.json").read_text())
     g = json.loads((RES / "analysis_g.json").read_text())
+    h = json.loads((RES / "analysis_h.json").read_text())
     sd = json.loads((RES / "analysis_seeds.json").read_text())  # 偏离 3：流域 × 种子两层区间
+    sh = json.loads((RES / "analysis_seeds_h.json").read_text())
     rows = []
     lab = {"A-B": "A − B  official vs training-period (primary)", "A-C": "A − C  official vs none",
            "D-B": "D − B  test-period vs training-period", "E-F": "E − F  pre-specified positive control"}
@@ -98,32 +100,48 @@ def fig3_forest():
             c = g["compare"]["G-F:nse"]
             t = sd["S1"]["compare"]["G-F"]
             rows.append(("S1", "G − F  strengthened positive control*", c["median"], c["lo"], c["hi"], False, t["lo"], t["hi"]))
-    fig, ax = plt.subplots(figsize=(7.0, 3.3))
-    ax.axvspan(-.01, .01, color="#f0efec", lw=0)
-    for x in [-.01, .01]:
-        ax.axvline(x, color=INK2, lw=.8, ls="--")
-    ax.axvline(0, color=INK2, lw=.6)
+            for k, name in [("I-B", "I − B  attributes permuted across basins*"), ("H-B", "H − B  no static attributes*")]:
+                c = h["compare"][f"{k}:nse"]
+                t = sh["S1"]["compare"][k]
+                rows.append(("S1", name, c["median"], c["lo"], c["hi"], False, t["lo"], t["hi"]))
+    # 断轴：左窄面板放 H − B（约 −0.09），右面板为等效界附近的主刻度
+    fig, (axl, ax) = plt.subplots(1, 2, figsize=(7.0, 3.9), sharey=True,
+                                  gridspec_kw=dict(width_ratios=[1, 4.2], wspace=.06))
+    for a_ in (axl, ax):
+        a_.axvspan(-.01, .01, color="#f0efec", lw=0)
+        for x in [-.01, .01]:
+            a_.axvline(x, color=INK2, lw=.8, ls="--")
+        a_.axvline(0, color=INK2, lw=.6)
     y = 0
     ticks, names = [], []
     for i, (sp, name, m, lo, hi, prim, lo2, hi2) in enumerate(rows):
         if i and rows[i - 1][0] != sp:
             y += .7
         col = BLUE if sp == "S1" else ORANGE
-        ax.plot([lo2, hi2], [y, y], color=col, lw=.9, alpha=.55, solid_capstyle="butt")
-        ax.plot([lo2, lo2], [y - .15, y + .15], color=col, lw=.9, alpha=.55)
-        ax.plot([hi2, hi2], [y - .15, y + .15], color=col, lw=.9, alpha=.55)
-        ax.plot([lo, hi], [y, y], color=col, lw=2.6, solid_capstyle="round")
-        ax.plot(m, y, "D" if prim else "o", color=col, ms=6, mec="white", mew=1)
+        for a_ in (axl, ax):
+            a_.plot([lo2, hi2], [y, y], color=col, lw=.9, alpha=.55, solid_capstyle="butt")
+            a_.plot([lo2, lo2], [y - .15, y + .15], color=col, lw=.9, alpha=.55)
+            a_.plot([hi2, hi2], [y - .15, y + .15], color=col, lw=.9, alpha=.55)
+            a_.plot([lo, hi], [y, y], color=col, lw=2.6, solid_capstyle="round")
+            a_.plot(m, y, "D" if prim else "o", color=col, ms=6, mec="white", mew=1)
         ax.text(.0215, y, f"{m:+.4f} [{lo:+.4f}, {hi:+.4f}]", va="center", fontsize=7, color=INK2)
         ticks.append(y)
         names.append(f"{sp}  {name}")
         y += 1
-    ax.set_yticks(ticks)
-    ax.set_yticklabels(names)
-    ax.invert_yaxis()
+    axl.set_yticks(ticks)
+    axl.set_yticklabels(names)
+    axl.invert_yaxis()
+    axl.set_xlim(-.115, -.07)
+    axl.set_xticks([-.11, -.09])
     ax.set_xlim(-.015, .036)
     ax.set_xticks([-.01, -.005, 0, .005, .01, .015, .02])
-    ax.set_xlabel("Median ΔNSE across 531 basins (ensemble); thick: 95% CI over basins, thin: over basins and seeds")
+    axl.spines["right"].set_visible(False)
+    ax.spines["left"].set_visible(False)
+    ax.tick_params(axis="y", length=0)
+    for a_, xs in ((axl, 1), (ax, 0)):  # 断轴记号
+        a_.plot([xs - .03, xs + .03], [-.02, .02], transform=a_.transAxes, color=INK2, lw=.8, clip_on=False)
+    fig.supxlabel("Median ΔNSE across 531 basins (ensemble); thick: 95% CI over basins, thin: over basins and seeds",
+                  fontsize=8, x=.6, y=.01)
     ax.text(0, -.9, "equivalence margin ±0.01", ha="center", fontsize=7, color=INK2)
     save(fig, "fig3_forest")
 
@@ -213,9 +231,12 @@ def graphical_abstract():
     bx.set_xticks([-.01, 0, .01])
     bx.tick_params(labelsize=8)
     bx.set_xlabel("Δ median NSE, 95% CI\n(thin: incl. seeds; band: ±0.01 margin)", fontsize=8)
-    fig.text(0.975, 0.85, "Effect ≈ 0.002 NSE; inside ±0.01 also with seed variability",
+    fig.text(0.975, 0.895, "Effect ≈ 0.002 NSE; inside ±0.01 also with seed variability",
              fontsize=8.5, color=INK, va="center", ha="right")
-    fig.text(0.01, 0.015, "531 CAMELS-US basins · 47 LSTM runs · pre-specified equivalence test · *exploratory control", fontsize=7, color=INK2)
+    hb = json.loads((RES / "analysis_h.json").read_text())["compare"]["H-B:nse"]["median"]
+    fig.text(0.975, 0.845, f"Sensitivity check*: dropping all static attributes {hb:+.3f} NSE".replace("-", "−"),
+             fontsize=7.5, color=INK2, va="center", ha="right")
+    fig.text(0.01, 0.015, "531 CAMELS-US basins · 57 LSTM runs · pre-specified equivalence test · *exploratory control", fontsize=7, color=INK2)
     for ext in ["pdf", "png"]:
         fig.savefig(OUT / f"graphical_abstract.{ext}", dpi=300)
     plt.close(fig)

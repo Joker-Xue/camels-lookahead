@@ -7,7 +7,12 @@
 实现：有放回抽 k 个种子只取决于各种子被抽中的次数（多重集），共 C(2k-1, k) 种。
 先对每种多重集算好两配置的加权集成和逐流域 NSE，再按多项分布概率抽多重集、抽流域。
 输出 results/analysis_seeds.json。另给出留一种子集成（leave-one-seed-out）的估计范围。
+
+--h：对 H − B、I − B 做同样的两层 bootstrap，输出 results/analysis_seeds_h.json。
+这一项在 H/I 结果出来后补加（偏离 3 只写了上面的 8 组比较），只为让表 2 的各行口径一致；
+不改动 analysis_seeds.json，也不参与任何判据。
 """
+import argparse
 import itertools
 import json
 from collections import Counter
@@ -39,10 +44,17 @@ def nse_matrix(pred, obs):
     return evaluate(pred, obs).nse.to_numpy()
 
 
+PAIRS_H = {"S1": [("H", "B"), ("I", "B")]}
+
+
 def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--h", action="store_true", help="只分析 H − B、I − B")
+    a = ap.parse_args()
+    pairs_all, outname = (PAIRS_H, "analysis_seeds_h.json") if a.h else (PAIRS, "analysis_seeds.json")
     res = {}
     rng = np.random.default_rng(BSEED)
-    for split, pairs in PAIRS.items():
+    for split, pairs in pairs_all.items():
         obs = observations(split)
         cfgs = sorted({c for p in pairs for c in p})
         seeds = sorted(set.intersection(*[set(seeds_for(split, c)) for c in cfgs]))
@@ -60,22 +72,22 @@ def main():
         bi = rng.integers(0, nb, (BOOT, nb))
         full = int(np.flatnonzero((cnt == 1).all(1))[0])  # 每个种子恰好一次 = 原集成
         r = {"seeds": seeds, "n_multisets": int(len(prob)), "compare": {}}
-        for a, b in pairs:
-            d = nse[a] - nse[b]                       # (多重集, 流域)
+        for x, b in pairs:
+            d = nse[x] - nse[b]                       # (多重集, 流域)
             boot = np.nanmedian(d[ms[:, None], bi], axis=1)
             lo, hi = np.quantile(boot, [.025, .975])
             est = float(np.nanmedian(d[full]))
             # 只对流域重抽样（与预注册相同的条件区间），用同一组流域索引，便于比较宽度
             cond = np.nanmedian(d[full][bi], axis=1)
             clo, chi = np.quantile(cond, [.025, .975])
-            loo_est = [float(np.nanmedian(loo[a][i] - loo[b][i])) for i in range(k)]
-            r["compare"][f"{a}-{b}"] = dict(
+            loo_est = [float(np.nanmedian(loo[x][i] - loo[b][i])) for i in range(k)]
+            r["compare"][f"{x}-{b}"] = dict(
                 median=est, lo=float(lo), hi=float(hi),
                 basin_only_lo=float(clo), basin_only_hi=float(chi),
                 inside_margin=bool(lo > -MARGIN and hi < MARGIN),
                 leave_one_seed_out=loo_est)
         res[split] = r
-    (OUT / "analysis_seeds.json").write_text(json.dumps(res, ensure_ascii=False, indent=1))
+    (OUT / outname).write_text(json.dumps(res, ensure_ascii=False, indent=1))
     print(json.dumps(res, ensure_ascii=False, indent=1))
 
 
