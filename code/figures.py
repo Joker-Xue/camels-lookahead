@@ -64,7 +64,7 @@ def fig2_shift():
         for k, (other, col, lab) in enumerate([(b, BLUE, "training-period (B)"), (d, ORANGE, "test-period (D)")]):
             z = ((other - a) / sd).abs()
             pos = np.arange(len(CLIM)) + (k - .5) * .36
-            bp = ax.boxplot([z[c].values for c in CLIM], positions=pos, widths=.3, vert=False, patch_artist=True,
+            bp = ax.boxplot([z[c].values for c in CLIM], positions=pos, widths=.3, vert=False, patch_artist=True, whis=(5, 95),
                             showfliers=False, medianprops=dict(color=INK, lw=1), whiskerprops=dict(color=col),
                             capprops=dict(color=col))
             for p in bp["boxes"]:
@@ -172,8 +172,8 @@ def fig4_basins():
     cb.ax.tick_params(labelsize=7)
     ax.set_title("a", loc="left", fontsize=9, weight="bold")
     bx = fig.add_axes([0.67, 0.2, 0.32, 0.7])
-    for v, col, lab in [(d, BLUE, "A − B, 5-seed ensembles"), (single, VIOLET, "A − B, single models (seed 1)"),
-                         (noise, YELLOW, "A − A, seed 1 vs seed 2")]:
+    for v, col, lab in [(d, BLUE, "A − B,\nensembles"), (single, VIOLET, "A − B,\nseed 1"),
+                         (noise, YELLOW, "A − A,\nseeds 1 vs 2")]:
         x = np.sort(v.dropna().values)
         bx.plot(x, np.arange(1, len(x) + 1) / len(x), color=col, lw=2, label=lab)
     bx.axvspan(-.01, .01, color="#f0efec", lw=0, zorder=0)
@@ -181,7 +181,7 @@ def fig4_basins():
     bx.set_xlabel("ΔNSE per basin")
     bx.set_ylabel("Cumulative fraction of basins")
     bx.grid(color=GRID, lw=.6)
-    bx.legend(frameon=False, fontsize=6.5, loc="lower right")
+    bx.legend(frameon=False, fontsize=6.5, loc="upper left", labelspacing=.8)
     bx.set_title("b", loc="left", fontsize=9, weight="bold")
     save(fig, "fig4_basins")
     return {k: (round(float(v.abs().median()), 4), round(float((v.abs() > .01).mean()), 3)) for k, v in [("ens_AB", d), ("single_AB", single), ("seed_noise", noise)]}
@@ -232,7 +232,7 @@ def graphical_abstract():
     bx.set_xlim(-.015, .015)
     bx.set_xticks([-.01, 0, .01])
     bx.tick_params(labelsize=8)
-    bx.set_xlabel("Δ median NSE, 95% CI\n(thin: incl. seeds; band: ±0.01 margin)", fontsize=8)
+    bx.set_xlabel("Median ΔNSE per basin, 95% CI\n(thin: incl. seeds; band: ±0.01 margin)", fontsize=8)
     fig.text(0.975, 0.895, "Effect ≈ 0.002 NSE; inside ±0.01 also with seed variability",
              fontsize=8.5, color=INK, va="center", ha="right")
     hb = json.loads((RES / "analysis_h.json").read_text())["compare"]["H-B:nse"]["median"]
