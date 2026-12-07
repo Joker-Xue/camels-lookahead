@@ -95,7 +95,9 @@ def fig3_forest():
             if f"{k}:nse" in r[sp]["compare"]:
                 c = r[sp]["compare"][f"{k}:nse"]
                 t = sd[sp]["compare"][k]
-                rows.append((sp, lab[k], c["median"], c["lo"], c["hi"], k == "A-B", t["lo"], t["hi"]))
+                prim = k == "A-B" and sp == "S1"  # 主要估计量只在 S1
+                name = lab[k] if prim else lab[k].replace(" (primary)", "")
+                rows.append((sp, name, c["median"], c["lo"], c["hi"], prim, t["lo"], t["hi"]))
         if sp == "S1":
             c = g["compare"]["G-F:nse"]
             t = sd["S1"]["compare"]["G-F"]
@@ -124,7 +126,7 @@ def fig3_forest():
             a_.plot([hi2, hi2], [y - .15, y + .15], color=col, lw=.9, alpha=.55)
             a_.plot([lo, hi], [y, y], color=col, lw=2.6, solid_capstyle="round")
             a_.plot(m, y, "D" if prim else "o", color=col, ms=6, mec="white", mew=1)
-        ax.text(.0215, y, f"{m:+.4f} [{lo:+.4f}, {hi:+.4f}]", va="center", fontsize=7, color=INK2)
+        ax.text(.0215, y, f"{m:+.4f} [{lo:+.4f}, {hi:+.4f}]".replace("-", "−"), va="center", fontsize=7, color=INK2)
         ticks.append(y)
         names.append(f"{sp}  {name}")
         y += 1
@@ -134,7 +136,7 @@ def fig3_forest():
     axl.set_xlim(-.115, -.07)
     axl.set_xticks([-.11, -.09])
     ax.set_xlim(-.015, .036)
-    ax.set_xticks([-.01, -.005, 0, .005, .01, .015, .02])
+    ax.set_xticks([-.01, 0, .01, .02])
     axl.spines["right"].set_visible(False)
     ax.spines["left"].set_visible(False)
     ax.tick_params(axis="y", length=0)
