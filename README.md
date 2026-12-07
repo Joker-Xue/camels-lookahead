@@ -6,7 +6,7 @@ Code, analysis protocol and results for
 
 The CAMELS-US climate attributes (Addor et al., 2017) are computed over water years 1990–2009, which contains the test period of the standard LSTM benchmark split (Kratzert et al., 2019). This repository trains a benchmark-scale LSTM (two layers, 256 hidden units; the benchmark model of Kratzert et al. has one layer) on 531 basins with official, training-period, test-period or no climate attributes, and measures the effect on test performance against a pre-specified equivalence margin of ±0.01 for the median per-basin difference in NSE.
 
-**Main result (benchmark split, 5-seed ensembles):** official minus training-period attributes, median basin ΔNSE = +0.0024 (95% bootstrap CI 0.0011 to 0.0044 over basins; −0.0003 to 0.0055 when seeds are resampled as well). Both positive controls failed their pre-specified criterion. Exploratory static-pathway controls: removing all static attributes, −0.090 (−0.099 to −0.076); permuting attribute vectors among basins, −0.0014 (−0.0043 to 0.0016). See the paper for interpretation.
+**Main result (benchmark split, 5-seed ensembles):** official minus training-period attributes, median basin ΔNSE = +0.0024 (95% bootstrap CI 0.0011 to 0.0044 over basins; −0.0003 to 0.0055 when seeds are resampled as well). Both positive controls failed their criterion (the pre-specified one for E; for G, one added after the pre-specified results were known, deviation 2). Exploratory static-pathway controls: removing all static attributes, −0.090 (−0.099 to −0.076); permuting attribute vectors among basins, −0.0014 (−0.0043 to 0.0016). See the paper for interpretation.
 
 ## Contents
 
