@@ -4,7 +4,7 @@ Code, analysis protocol and results for
 
 > Lin, X. (2026). *Does look-ahead in CAMELS climate attributes inflate LSTM streamflow benchmarks? An equivalence study with a pre-specified protocol.* Manuscript in preparation for *Environmental Modelling & Software*.
 
-The CAMELS-US climate attributes (Addor et al., 2017) are computed over water years 1990–2009, which contains the test period of the standard LSTM benchmark split (Kratzert et al., 2019). This repository trains the benchmark LSTM on 531 basins with official, training-period, test-period or no climate attributes, and measures the effect on test performance against a pre-specified equivalence margin of ±0.01 median NSE.
+The CAMELS-US climate attributes (Addor et al., 2017) are computed over water years 1990–2009, which contains the test period of the standard LSTM benchmark split (Kratzert et al., 2019). This repository trains a benchmark-scale LSTM (two layers, 256 hidden units; the benchmark model of Kratzert et al. has one layer) on 531 basins with official, training-period, test-period or no climate attributes, and measures the effect on test performance against a pre-specified equivalence margin of ±0.01 for the median per-basin difference in NSE.
 
 **Main result (benchmark split, 5-seed ensembles):** official minus training-period attributes, median basin ΔNSE = +0.0024 (95% bootstrap CI 0.0011 to 0.0044 over basins; −0.0003 to 0.0055 when seeds are resampled as well). Both positive controls failed their pre-specified criterion. Exploratory static-pathway controls: removing all static attributes, −0.090 (−0.099 to −0.076); permuting attribute vectors among basins, −0.0014 (−0.0043 to 0.0016). See the paper for interpretation.
 
@@ -70,7 +70,7 @@ pip install -r requirements.txt
 
 `PROTOCOL.md` (Chinese original; English translation in `PROTOCOL_en.md`) was frozen before any comparison between configurations was computed. It was not lodged with a public registry and this repository was made public only after the pre-specified results were known, so the timing of the original protocol rests on the hash records below. Three deviations are recorded at its end:
 
-- Deviation 1, made before any comparison, restored the benchmark model size.
+- Deviation 1, made before any comparison, restored the benchmark hidden size, batch size and samples per epoch.
 - Deviation 2, made after the pre-specified results were known, added the exploratory configuration G.
 - Deviation 3, made after an internal review, added a two-level (basins × seeds) bootstrap (`code/analyze_seeds.py`) and the static-pathway controls H (no static attributes) and I (attribute vectors permuted among basins) (`code/build_attrs_h.py`, `code/analyze_h.py`). It was pushed to the public branch `revision/pre-review-fixes` on 24 November 2026, before any H or I run was started. The ten H and I runs finished on 4 December 2026. Result: H − B = −0.090 (95% CI −0.099 to −0.076), meeting the sensitivity criterion; I − B = −0.0014 (−0.0043 to 0.0016), inside ±0.01, supporting the basin-identifier reading. The two-level interval for H − B and I − B (`analyze_seeds.py --h`) was added after these results, only to report Table 2 uniformly.
 
