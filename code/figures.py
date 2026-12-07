@@ -140,8 +140,8 @@ def fig3_forest():
     axl.spines["right"].set_visible(False)
     ax.spines["left"].set_visible(False)
     ax.tick_params(axis="y", length=0)
-    for a_, xs in ((axl, 1), (ax, 0)):  # 断轴记号
-        a_.plot([xs - .03, xs + .03], [-.02, .02], transform=a_.transAxes, color=INK2, lw=.8, clip_on=False)
+    for a_, xs, w in ((axl, 1, 1.0), (ax, 0, 4.2)):  # 断轴记号，按面板宽度缩放使两侧一致
+        a_.plot([xs - .03 / w, xs + .03 / w], [-.02, .02], transform=a_.transAxes, color=INK2, lw=.8, clip_on=False)
     fig.supxlabel("Median ΔNSE across 531 basins (ensemble); thick: 95% CI over basins, thin: over basins and seeds",
                   fontsize=8, x=.6, y=.01)
     ax.text(0, -.9, "equivalence margin ±0.01", ha="center", fontsize=7, color=INK2)
@@ -233,10 +233,10 @@ def graphical_abstract():
     bx.set_xticks([-.01, 0, .01])
     bx.tick_params(labelsize=8)
     bx.set_xlabel("Median ΔNSE per basin, 95% CI\n(thin: incl. seeds; band: ±0.01 margin)", fontsize=8)
-    fig.text(0.975, 0.895, "Effect ≈ 0.002 NSE; inside ±0.01 also with seed variability",
+    fig.text(0.975, 0.895, "Median per-basin ΔNSE ≈ 0.002; inside ±0.01 also with seed variability",
              fontsize=8.5, color=INK, va="center", ha="right")
     hb = json.loads((RES / "analysis_h.json").read_text())["compare"]["H-B:nse"]["median"]
-    fig.text(0.975, 0.845, f"Sensitivity check*: dropping all static attributes {hb:+.3f} NSE".replace("-", "−"),
+    fig.text(0.975, 0.845, f"Sensitivity check*: dropping all static attributes, median ΔNSE {hb:+.3f}".replace("-", "−"),
              fontsize=7.5, color=INK2, va="center", ha="right")
     fig.text(0.01, 0.015, "531 CAMELS-US basins · 57 LSTM runs · pre-specified equivalence test · *exploratory control", fontsize=7, color=INK2)
     for ext in ["pdf", "png"]:
